@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,12 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import id.ac.itera.tebengkampus.data.SumberTebenganPalsu
 
 @Composable
 fun FormTebenganScreen(
     tersimpan: (Int) -> Unit,
     kembali: () -> Unit,
-    vm: FormTebenganViewModel = viewModel { FormTebenganViewModel() }
+    vm: FormTebenganViewModel = viewModel { FormTebenganViewModel(SumberTebenganPalsu()) }
 ) {
     val state by vm.uiState.collectAsState()
     LaunchedEffect(state.idTersimpan) {
@@ -60,5 +62,6 @@ fun FormTebenganScreen(
         ) {
             Text(if (state.sedangMenyimpan) "Menyimpan" else "Simpan tebengan")
         }
+        state.pesanGagal?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }

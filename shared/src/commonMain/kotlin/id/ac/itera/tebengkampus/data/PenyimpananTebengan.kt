@@ -30,6 +30,11 @@ object PenyimpananTebengan {
         return idBaru
     }
 
+    fun ganti(tebengan: Tebengan): Tebengan {
+        _daftar.update { lama -> lama.map { if (it.id == tebengan.id) tebengan else it } }
+        return tebengan
+    }
+
     fun pesanKursi(id: Int) = _daftar.update { lama ->
         lama.map {
             if (it.id != id || it.status != StatusTebengan.Tersedia) it

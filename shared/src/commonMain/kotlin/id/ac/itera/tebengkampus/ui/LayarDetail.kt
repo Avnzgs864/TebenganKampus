@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,13 +31,15 @@ fun LayarDetail(
     state: DetailUiState,
     kembali: () -> Unit,
     pesanKursi: () -> Unit = {},
-    berangkat: () -> Unit = {}
+    berangkat: () -> Unit = {},
+    cobaLagi: () -> Unit = {}
 ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = kembali) { Text("Kembali") }
         when (state) {
             DetailUiState.Memuat -> CircularProgressIndicator()
             DetailUiState.TidakDitemukan -> Text("Tebengan tidak ditemukan")
+            is DetailUiState.Gagal -> PesanGagal(state.pesan, cobaLagi)
             is DetailUiState.Ada -> {
                 val t = state.tebengan
                 Text("Tebengan #${t.id}", color = Color.Gray)
@@ -64,6 +67,7 @@ fun LayarDetail(
                         Text("Tandai berangkat")
                     }
                 }
+                state.pesan?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         }
     }

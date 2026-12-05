@@ -83,7 +83,43 @@ Lima rute bertipe di `nav/Rute.kt`, tiga tab memakai `pindahTab` (popUpTo + save
 |---|---|---|---|---|
 | <img src="docs/screenshots/1-daftar.png" width="150"> | <img src="docs/screenshots/2-detail.png" width="150"> | <img src="docs/screenshots/3-form.png" width="150"> | <img src="docs/screenshots/4-asisten.png" width="150"> | <img src="docs/screenshots/5-profil.png" width="150"> |
 
+## Checkpoint minggu 6: jaringan dan REST API
+
+Data tebengan sekarang diambil dari mock server Ktor di modul [`server`](server), bukan lagi dari daftar di memori.
+
+### Alamat API
+
+| Dijalankan dari | Alamat |
+|---|---|
+| Emulator Android | `http://10.0.2.2:8081/tebengan` |
+| Desktop | `http://localhost:8081/tebengan` (bisa diganti lewat variabel `TEBENGKAMPUS_URL`) |
+
+Server dijalankan dengan `./gradlew :server:run`. Variabel `PORT` mengganti port, dan `JEDA_MS=4000` memberi jeda supaya keadaan memuat kelihatan.
+
+| Method | Path | Fungsi | Respons |
+|---|---|---|---|
+| GET | /tebengan | ambil semua tebengan | 200 |
+| GET | /tebengan/{id} | ambil satu tebengan | 200 atau 404 |
+| POST | /tebengan | tawarkan tebengan baru | 201 atau 400 |
+| PUT | /tebengan/{id} | ubah tebengan, dipakai untuk pesan kursi dan tandai berangkat | 200 atau 404 |
+| DELETE | /tebengan/{id} | hapus tebengan | 204 atau 404 |
+
+### Bagian kode
+
+- `TebenganDto` (`@Serializable`) dengan `keTebengan()` dan `keDto()`. Status dikirim sebagai teks `Tersedia`, `Penuh`, atau `Berangkat`.
+- `buatClient()` memakai ContentNegotiation dengan `ignoreUnknownKeys`, HttpTimeout 10 detik, dan `expectSuccess`. Engine OkHttp di Android dan CIO di desktop.
+- `TebenganApi` berisi GET semua, GET satu, POST, dan PUT.
+- `SumberTebenganJaringan : Sumber<Tebengan>`, sedangkan `SumberTebenganPalsu` tetap ada untuk percobaan.
+- `DaftarUiState` berupa sealed interface dengan tiga keadaan, `Memuat`, `Berhasil`, dan `Gagal`. Pesan error berasal dari `pesanUntuk(e)`, lengkap dengan tombol Coba lagi.
+- Form dan detail juga lewat server. Kalau kirim gagal, isi form tetap ada dan pesan error tampil.
+- Manifest berisi izin INTERNET, `network_security_config` untuk HTTP ke 10.0.2.2, dan izin `ACCESS_LOCAL_NETWORK` yang diminta saat aplikasi dibuka (wajib di Android 17).
+
+| Memuat | Berhasil | Gagal (mode pesawat) | Setelah Coba lagi | Detail, pesan kursi lewat PUT |
+|---|---|---|---|---|
+| <img src="docs/screenshots/7-memuat.png" width="150"> | <img src="docs/screenshots/8-berhasil-dari-server.png" width="150"> | <img src="docs/screenshots/9-gagal-mode-pesawat.png" width="150"> | <img src="docs/screenshots/10-coba-lagi-berhasil.png" width="150"> | <img src="docs/screenshots/11-detail-pesan-kursi.png" width="150"> |
+
 ## Menjalankan
 
+- Server: `./gradlew :server:run`
 - Android: pilih konfigurasi `androidApp` di Android Studio lalu Run.
 - Desktop: `./gradlew :desktopApp:run`

@@ -26,7 +26,15 @@ import id.ac.itera.tebengkampus.nav.RuteForm
 import id.ac.itera.tebengkampus.nav.RuteProfil
 import id.ac.itera.tebengkampus.nav.TAB
 import id.ac.itera.tebengkampus.nav.pindahTab
+import androidx.compose.runtime.remember
+import id.ac.itera.tebengkampus.data.Sumber
+import id.ac.itera.tebengkampus.data.SumberTebenganJaringan
+import id.ac.itera.tebengkampus.data.TebenganApi
+import id.ac.itera.tebengkampus.data.buatClient
+import id.ac.itera.tebengkampus.model.Tebengan
+import id.ac.itera.tebengkampus.ui.DaftarViewModel
 import id.ac.itera.tebengkampus.ui.DetailViewModel
+import id.ac.itera.tebengkampus.ui.FormTebenganViewModel
 import id.ac.itera.tebengkampus.ui.FormTebenganScreen
 import id.ac.itera.tebengkampus.ui.LayarAsisten
 import id.ac.itera.tebengkampus.ui.LayarDaftar
@@ -39,7 +47,10 @@ fun App() = MaterialTheme {
 }
 
 @Composable
-fun TebengKampusApp(nav: NavHostController = rememberNavController()) {
+fun TebengKampusApp(
+    nav: NavHostController = rememberNavController(),
+    sumber: Sumber<Tebengan> = remember { SumberTebenganJaringan(TebenganApi(buatClient())) }
+) {
     Scaffold(bottomBar = {
         NavigationBar {
             val entry by nav.currentBackStackEntryAsState()
@@ -56,23 +67,26 @@ fun TebengKampusApp(nav: NavHostController = rememberNavController()) {
         NavHost(nav, startDestination = RuteBeranda, modifier = Modifier.padding(padding)) {
             composable<RuteBeranda> {
                 LayarDaftar(
+                    vm = viewModel { DaftarViewModel(sumber) },
                     bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
                     bukaForm = { nav.navigate(RuteForm) }
                 )
             }
             composable<RuteDetail> { entry ->
                 val id = entry.toRoute<RuteDetail>().id
-                val vm = viewModel { DetailViewModel(id) }
+                val vm = viewModel { DetailViewModel(id, sumber) }
                 val state by vm.uiState.collectAsState()
                 LayarDetail(
                     state,
                     kembali = { nav.popBackStack() },
                     pesanKursi = vm::pesanKursi,
-                    berangkat = vm::berangkat
+                    berangkat = vm::berangkat,
+                    cobaLagi = vm::muat
                 )
             }
             composable<RuteForm> {
                 FormTebenganScreen(
+                    vm = viewModel { FormTebenganViewModel(sumber) },
                     tersimpan = { idBaru ->
                         nav.navigate(RuteDetail(idBaru)) {
                             popUpTo<RuteBeranda>()

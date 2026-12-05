@@ -2,15 +2,17 @@ package id.ac.itera.tebengkampus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import id.ac.itera.tebengkampus.data.PenyimpananTebengan
+import id.ac.itera.tebengkampus.data.Sumber
+import id.ac.itera.tebengkampus.data.pesanUntuk
 import id.ac.itera.tebengkampus.model.Kendaraan
-import kotlinx.coroutines.delay
+import id.ac.itera.tebengkampus.model.Tebengan
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class FormTebenganViewModel : ViewModel() {
+class FormTebenganViewModel(private val sumber: Sumber<Tebengan>) : ViewModel() {
     private val _uiState = MutableStateFlow(FormTebenganUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -31,19 +33,28 @@ class FormTebenganViewModel : ViewModel() {
         val s = _uiState.value
         if (!s.bisaSimpan) return
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMenyimpan = true) }
-            delay(800)
-            val id = PenyimpananTebengan.tambah(
-                pengemudi = s.pengemudi.trim(),
-                asal = s.asal.trim(),
-                tujuan = s.tujuan.trim(),
-                waktu = s.waktu,
-                kursi = s.kursiAngka ?: 1,
-                tarif = s.tarifAngka ?: 0,
-                kendaraan = Kendaraan(s.jenis, s.plat.trim(), null),
-                catatan = s.catatan.trim().ifBlank { null }
-            )
-            _uiState.value = FormTebenganUiState(idTersimpan = id)
+            _uiState.update { it.copy(sedangMenyimpan = true, pesanGagal = null) }
+            try {
+                val tersimpan = sumber.kirim(
+                    Tebengan(
+                        id = 0,
+                        pengemudi = s.pengemudi.trim(),
+                        asal = s.asal.trim(),
+                        tujuan = s.tujuan.trim(),
+                        waktuBerangkat = s.waktu,
+                        kursiTersisa = s.kursiAngka ?: 1,
+                        tarif = s.tarifAngka ?: 0,
+                        kendaraan = Kendaraan(s.jenis, s.plat.trim(), null),
+                        catatan = s.catatan.trim().ifBlank { null },
+                        titikJemput = null
+                    )
+                )
+                _uiState.value = FormTebenganUiState(idTersimpan = tersimpan.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(sedangMenyimpan = false, pesanGagal = pesanUntuk(e)) }
+            }
         }
     }
 }

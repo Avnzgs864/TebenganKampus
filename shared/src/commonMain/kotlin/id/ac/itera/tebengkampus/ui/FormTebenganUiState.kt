@@ -13,7 +13,8 @@ data class FormTebenganUiState(
     val plat: String = "",
     val catatan: String = "",
     val sedangMenyimpan: Boolean = false,
-    val idTersimpan: Int? = null
+    val idTersimpan: Int? = null,
+    val pesanGagal: String? = null
 ) {
     val maksKursi: Int
         get() = if (jenis == "Motor") 1 else 6
