@@ -34,6 +34,11 @@ import id.ac.itera.tebengkampus.data.TebenganApi
 import id.ac.itera.tebengkampus.data.buatClient
 import id.ac.itera.tebengkampus.db.TebengKampusDb
 import id.ac.itera.tebengkampus.platform.PenyediaLokasi
+import id.ac.itera.tebengkampus.ai.AsistenGemini
+import id.ac.itera.tebengkampus.ai.AsistenPalsu
+import id.ac.itera.tebengkampus.ai.AsistenTebengan
+import id.ac.itera.tebengkampus.ui.AsistenViewModel
+import id.ac.itera.tebengkampus.ui.keForm
 import id.ac.itera.tebengkampus.ui.DaftarViewModel
 import id.ac.itera.tebengkampus.ui.DetailViewModel
 import id.ac.itera.tebengkampus.ui.FormTebenganViewModel
@@ -43,10 +48,14 @@ import id.ac.itera.tebengkampus.ui.LayarDaftar
 import id.ac.itera.tebengkampus.ui.LayarDetail
 import id.ac.itera.tebengkampus.ui.LayarProfil
 
+fun pilihAsisten(kunci: String): AsistenTebengan =
+    if (kunci.isBlank()) AsistenPalsu() else AsistenGemini(kunci)
+
 @Composable
-fun App(driverFactory: DriverFactory, lokasi: PenyediaLokasi? = null) = MaterialTheme {
+fun App(driverFactory: DriverFactory, lokasi: PenyediaLokasi? = null, kunciGemini: String = "") = MaterialTheme {
     val db = remember { TebengKampusDb(driverFactory.createDriver()) }
-    TebengKampusApp(db, lokasi = lokasi)
+    val asisten = remember { pilihAsisten(kunciGemini) }
+    TebengKampusApp(db, lokasi = lokasi, asisten = asisten)
 }
 
 @Composable
@@ -55,7 +64,8 @@ fun TebengKampusApp(
     nav: NavHostController = rememberNavController(),
     sumber: SumberTebenganOffline = remember { SumberTebenganOffline(db, TebenganApi(buatClient())) },
     draf: SumberDraf = remember { SumberDraf(db.drafQueries) },
-    lokasi: PenyediaLokasi? = null
+    lokasi: PenyediaLokasi? = null,
+    asisten: AsistenTebengan = remember { AsistenPalsu() }
 ) {
     Scaffold(bottomBar = {
         NavigationBar {
@@ -102,7 +112,15 @@ fun TebengKampusApp(
                     kembali = { nav.popBackStack() }
                 )
             }
-            composable<RuteAsisten> { LayarAsisten() }
+            composable<RuteAsisten> {
+                LayarAsisten(
+                    vm = viewModel { AsistenViewModel(asisten) },
+                    pakaiSaran = { saran ->
+                        draf.simpan(saran.keForm())
+                        nav.navigate(RuteForm)
+                    }
+                )
+            }
             composable<RuteProfil> { LayarProfil() }
         }
     }

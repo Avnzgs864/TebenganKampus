@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            App(DriverFactory(applicationContext), PenyediaLokasiAndroid(applicationContext))
+            App(DriverFactory(applicationContext), PenyediaLokasiAndroid(applicationContext), BuildConfig.GEMINI_API_KEY)
         }
     }
 }

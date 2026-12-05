@@ -63,6 +63,9 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.sqldelight.coroutines)
         }
+        jvmTest.dependencies {
+            implementation(libs.ktor.client.mock)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

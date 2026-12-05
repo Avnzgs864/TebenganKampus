@@ -11,14 +11,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun LayarAsisten() {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Asisten Tebengan", fontSize = 24.sp)
-        Text("Nanti di Modul 9: tanya \"ada tebengan dari Way Hui jam 7?\" lalu AI mencarikan.", color = Color.Gray)
-    }
-}
-
-@Composable
 fun LayarProfil() {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Profil", fontSize = 24.sp)
