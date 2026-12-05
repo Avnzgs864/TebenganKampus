@@ -7,6 +7,8 @@ import id.ac.itera.tebengkampus.data.SumberDraf
 import id.ac.itera.tebengkampus.data.pesanUntuk
 import id.ac.itera.tebengkampus.model.Kendaraan
 import id.ac.itera.tebengkampus.model.Tebengan
+import id.ac.itera.tebengkampus.platform.PenyediaLokasi
+import id.ac.itera.tebengkampus.platform.titikJemputTerdekat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +22,8 @@ import kotlinx.coroutines.launch
 @OptIn(FlowPreview::class)
 class FormTebenganViewModel(
     private val sumber: Sumber<Tebengan>,
-    private val draf: SumberDraf? = null
+    private val draf: SumberDraf? = null,
+    private val lokasi: PenyediaLokasi? = null
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FormTebenganUiState())
     val uiState = _uiState.asStateFlow()
@@ -37,7 +40,7 @@ class FormTebenganViewModel(
             }
             viewModelScope.launch {
                 _uiState
-                    .map { it.copy(sedangMenyimpan = false, idTersimpan = null, pesanGagal = null) }
+                    .map { it.copy(sedangMenyimpan = false, idTersimpan = null, pesanGagal = null, sedangCariLokasi = false, pesanLokasi = null) }
                     .distinctUntilChanged()
                     .debounce(500)
                     .collect { d.simpan(it) }
@@ -58,6 +61,36 @@ class FormTebenganViewModel(
         it.copy(jenis = jenis, kursi = if (jenis == "Motor") "1" else it.kursi)
     }
 
+    fun pilihTitikJemput(nama: String) = _uiState.update {
+        it.copy(titikJemput = nama, asal = it.asal.ifBlank { nama }, pesanLokasi = null)
+    }
+
+    fun isiDariLokasi(diizinkan: Boolean) {
+        if (!diizinkan) {
+            _uiState.update { it.copy(pesanLokasi = PESAN_IZIN_LOKASI) }
+            return
+        }
+        val penyedia = lokasi ?: run {
+            _uiState.update { it.copy(pesanLokasi = PESAN_LOKASI_KOSONG) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangCariLokasi = true, pesanLokasi = null) }
+            val posisi = try {
+                penyedia.ambil()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            val terdekat = posisi?.let { titikJemputTerdekat(it) }
+            _uiState.update {
+                if (terdekat == null) it.copy(sedangCariLokasi = false, pesanLokasi = PESAN_LOKASI_KOSONG)
+                else it.copy(sedangCariLokasi = false, titikJemput = terdekat.nama, asal = terdekat.nama)
+            }
+        }
+    }
+
     fun simpan() {
         val s = _uiState.value
         if (!s.bisaSimpan) return
@@ -75,7 +108,7 @@ class FormTebenganViewModel(
                         tarif = s.tarifAngka ?: 0,
                         kendaraan = Kendaraan(s.jenis, s.plat.trim(), null),
                         catatan = s.catatan.trim().ifBlank { null },
-                        titikJemput = null
+                        titikJemput = s.titikJemput.ifBlank { null }
                     )
                 )
                 draf?.hapus()
@@ -88,3 +121,6 @@ class FormTebenganViewModel(
         }
     }
 }
+
+const val PESAN_LOKASI_KOSONG = "Lokasi tidak tersedia. Pilih titik jemput dari daftar."
+const val PESAN_IZIN_LOKASI = "Izin lokasi ditolak. Pilih titik jemput dari daftar."

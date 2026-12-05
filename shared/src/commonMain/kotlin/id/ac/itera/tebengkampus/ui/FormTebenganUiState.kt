@@ -12,6 +12,9 @@ data class FormTebenganUiState(
     val jenis: String = "Motor",
     val plat: String = "",
     val catatan: String = "",
+    val titikJemput: String = "",
+    val sedangCariLokasi: Boolean = false,
+    val pesanLokasi: String? = null,
     val sedangMenyimpan: Boolean = false,
     val idTersimpan: Int? = null,
     val pesanGagal: String? = null
@@ -35,7 +38,7 @@ data class FormTebenganUiState(
         get() = if (tarifAngka == null) "Tarif berupa angka, kosongkan bila gratis" else null
 
     val samaDenganKosong: Boolean
-        get() = copy(sedangMenyimpan = false, idTersimpan = null, pesanGagal = null) == FormTebenganUiState()
+        get() = copy(sedangMenyimpan = false, idTersimpan = null, pesanGagal = null, sedangCariLokasi = false, pesanLokasi = null) == FormTebenganUiState()
 
     val bisaSimpan: Boolean
         get() = pengemudi.isNotBlank() && asal.isNotBlank() && tujuan.isNotBlank() &&

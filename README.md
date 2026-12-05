@@ -145,6 +145,40 @@ Daftar tebengan sekarang disimpan di database SQLite lewat SQLDelight, jadi apli
 |---|---|---|---|
 | <img src="docs/screenshots/m7-a-online-daftar.png" width="150"> | <img src="docs/screenshots/m7-b-mode-pesawat-daftar-tetap-tampil.png" width="150"> | <img src="docs/screenshots/m7-c-draf-diketik.png" width="150"> | <img src="docs/screenshots/m7-d-draf-kembali-setelah-dibuka-ulang.png" width="150"> |
 
+## Checkpoint minggu 8: fitur khusus platform
+
+Fitur yang dipilih kelompok adalah lokasi untuk mengisi titik jemput. Pengemudi menekan "Pakai lokasi saya", aplikasi membaca posisi, lalu memilih titik jemput terdekat dari daftar titik jemput di sekitar ITERA.
+
+### Ketersediaan fitur per platform
+
+| Fitur | Android | iOS | Desktop |
+|---|---|---|---|
+| Lokasi (GPS) | ada, lewat `LocationManager` dan izin `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | ada, lewat Core Location (belum dibuat karena butuh Mac) | tidak ada GPS, pengguna memilih titik jemput dari daftar |
+| Izin runtime | dialog izin sistem, bisa ditolak | dialog izin sistem | tidak perlu izin |
+| Notifikasi tebengan | ada, lewat `NotificationManager` | ada | ada, lewat notifikasi tray |
+| Kamera foto kendaraan | ada | ada | tidak umum, diganti pilih berkas |
+
+### Pola yang dipakai
+
+| Kebutuhan | Pola | Alasan |
+|---|---|---|
+| Membaca lokasi | interface `PenyediaLokasi` + implementasi per platform yang disuntik dari `MainActivity` dan `main.kt` | butuh `Context` di Android dan perlu versi palsu untuk percobaan |
+| Versi palsu | `PenyediaLokasiPalsu(hasil)` yang mencatat jumlah panggilan | menguji logika titik jemput tanpa GPS |
+| Minta izin lokasi | `expect fun rememberMintaIzinLokasi()` | butuh composable launcher yang hanya ada di Android, desktop langsung mengembalikan izin |
+| Hitung titik jemput terdekat | fungsi biasa di commonMain (`titikJemputTerdekat`) | murni hitungan, sama di semua platform |
+
+### Alur izin
+
+1. Izin diberikan: kolom "Berangkat dari" dan titik jemput langsung terisi titik terdekat.
+2. Izin ditolak: muncul pesan "Izin lokasi ditolak. Pilih titik jemput dari daftar.", lalu pengguna memilih chip titik jemput secara manual.
+3. Desktop: `PenyediaLokasiDesktop` mengembalikan `null`, jadi pengguna memilih titik jemput dari daftar.
+
+| Dialog izin | Diizinkan, terisi otomatis | Ditolak | Pilih manual |
+|---|---|---|---|
+| <img src="docs/screenshots/m8-a-minta-izin-lokasi.png" width="150"> | <img src="docs/screenshots/m8-b-lokasi-diizinkan-titik-jemput-terdekat.png" width="150"> | <img src="docs/screenshots/m8-c-izin-lokasi-ditolak-pilih-manual.png" width="150"> | <img src="docs/screenshots/m8-d-titik-jemput-dipilih-manual.png" width="150"> |
+
+Klip rekaman layar: [izin diberikan](docs/screenshots/m8-klip-lokasi-diizinkan.mp4) dan [izin ditolak](docs/screenshots/m8-klip-lokasi-ditolak.mp4).
+
 ## Menjalankan
 
 - Server: `./gradlew :server:run`

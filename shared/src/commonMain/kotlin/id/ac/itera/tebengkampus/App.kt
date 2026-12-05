@@ -33,6 +33,7 @@ import id.ac.itera.tebengkampus.data.SumberTebenganOffline
 import id.ac.itera.tebengkampus.data.TebenganApi
 import id.ac.itera.tebengkampus.data.buatClient
 import id.ac.itera.tebengkampus.db.TebengKampusDb
+import id.ac.itera.tebengkampus.platform.PenyediaLokasi
 import id.ac.itera.tebengkampus.ui.DaftarViewModel
 import id.ac.itera.tebengkampus.ui.DetailViewModel
 import id.ac.itera.tebengkampus.ui.FormTebenganViewModel
@@ -43,9 +44,9 @@ import id.ac.itera.tebengkampus.ui.LayarDetail
 import id.ac.itera.tebengkampus.ui.LayarProfil
 
 @Composable
-fun App(driverFactory: DriverFactory) = MaterialTheme {
+fun App(driverFactory: DriverFactory, lokasi: PenyediaLokasi? = null) = MaterialTheme {
     val db = remember { TebengKampusDb(driverFactory.createDriver()) }
-    TebengKampusApp(db)
+    TebengKampusApp(db, lokasi = lokasi)
 }
 
 @Composable
@@ -53,7 +54,8 @@ fun TebengKampusApp(
     db: TebengKampusDb,
     nav: NavHostController = rememberNavController(),
     sumber: SumberTebenganOffline = remember { SumberTebenganOffline(db, TebenganApi(buatClient())) },
-    draf: SumberDraf = remember { SumberDraf(db.drafQueries) }
+    draf: SumberDraf = remember { SumberDraf(db.drafQueries) },
+    lokasi: PenyediaLokasi? = null
 ) {
     Scaffold(bottomBar = {
         NavigationBar {
@@ -90,7 +92,7 @@ fun TebengKampusApp(
             }
             composable<RuteForm> {
                 FormTebenganScreen(
-                    vm = viewModel { FormTebenganViewModel(sumber, draf) },
+                    vm = viewModel { FormTebenganViewModel(sumber, draf, lokasi) },
                     tersimpan = { idBaru ->
                         nav.navigate(RuteDetail(idBaru)) {
                             popUpTo<RuteBeranda>()

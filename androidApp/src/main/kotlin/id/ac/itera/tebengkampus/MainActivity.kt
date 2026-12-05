@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import id.ac.itera.tebengkampus.data.DriverFactory
+import id.ac.itera.tebengkampus.platform.PenyediaLokasiAndroid
 
 private const val IZIN_JARINGAN_LOKAL = "android.permission.ACCESS_LOCAL_NETWORK"
 
@@ -25,7 +26,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            App(DriverFactory(applicationContext))
+            App(DriverFactory(applicationContext), PenyediaLokasiAndroid(applicationContext))
         }
     }
 }
