@@ -1,0 +1,21 @@
+CREATE TABLE DrafTebengan (
+  id INTEGER NOT NULL PRIMARY KEY,
+  pengemudi TEXT NOT NULL,
+  asal TEXT NOT NULL,
+  tujuan TEXT NOT NULL,
+  waktu TEXT NOT NULL,
+  jenis TEXT NOT NULL,
+  plat TEXT NOT NULL,
+  kursi TEXT NOT NULL,
+  tarif TEXT NOT NULL,
+  catatan TEXT NOT NULL
+);
+
+simpanDraf:
+INSERT OR REPLACE INTO DrafTebengan VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+ambilDraf:
+SELECT * FROM DrafTebengan WHERE id = 1;
+
+hapusDraf:
+DELETE FROM DrafTebengan;

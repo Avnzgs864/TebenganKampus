@@ -3,18 +3,47 @@ package id.ac.itera.tebengkampus.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.itera.tebengkampus.data.Sumber
+import id.ac.itera.tebengkampus.data.SumberDraf
 import id.ac.itera.tebengkampus.data.pesanUntuk
 import id.ac.itera.tebengkampus.model.Kendaraan
 import id.ac.itera.tebengkampus.model.Tebengan
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class FormTebenganViewModel(private val sumber: Sumber<Tebengan>) : ViewModel() {
+@OptIn(FlowPreview::class)
+class FormTebenganViewModel(
+    private val sumber: Sumber<Tebengan>,
+    private val draf: SumberDraf? = null
+) : ViewModel() {
     private val _uiState = MutableStateFlow(FormTebenganUiState())
     val uiState = _uiState.asStateFlow()
+
+    init {
+        draf?.let { d ->
+            d.ambil()?.let { x ->
+                _uiState.update {
+                    it.copy(
+                        pengemudi = x.pengemudi, asal = x.asal, tujuan = x.tujuan, waktu = x.waktu,
+                        jenis = x.jenis, plat = x.plat, kursi = x.kursi, tarif = x.tarif, catatan = x.catatan
+                    )
+                }
+            }
+            viewModelScope.launch {
+                _uiState
+                    .map { it.copy(sedangMenyimpan = false, idTersimpan = null, pesanGagal = null) }
+                    .distinctUntilChanged()
+                    .debounce(500)
+                    .collect { d.simpan(it) }
+            }
+        }
+    }
 
     fun ubahPengemudi(teks: String) = _uiState.update { it.copy(pengemudi = teks.take(30)) }
     fun ubahAsal(teks: String) = _uiState.update { it.copy(asal = teks.take(40)) }
@@ -49,6 +78,7 @@ class FormTebenganViewModel(private val sumber: Sumber<Tebengan>) : ViewModel() 
                         titikJemput = null
                     )
                 )
+                draf?.hapus()
                 _uiState.value = FormTebenganUiState(idTersimpan = tersimpan.id)
             } catch (e: CancellationException) {
                 throw e

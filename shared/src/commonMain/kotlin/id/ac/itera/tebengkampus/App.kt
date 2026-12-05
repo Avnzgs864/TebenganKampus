@@ -27,11 +27,12 @@ import id.ac.itera.tebengkampus.nav.RuteProfil
 import id.ac.itera.tebengkampus.nav.TAB
 import id.ac.itera.tebengkampus.nav.pindahTab
 import androidx.compose.runtime.remember
-import id.ac.itera.tebengkampus.data.Sumber
-import id.ac.itera.tebengkampus.data.SumberTebenganJaringan
+import id.ac.itera.tebengkampus.data.DriverFactory
+import id.ac.itera.tebengkampus.data.SumberDraf
+import id.ac.itera.tebengkampus.data.SumberTebenganOffline
 import id.ac.itera.tebengkampus.data.TebenganApi
 import id.ac.itera.tebengkampus.data.buatClient
-import id.ac.itera.tebengkampus.model.Tebengan
+import id.ac.itera.tebengkampus.db.TebengKampusDb
 import id.ac.itera.tebengkampus.ui.DaftarViewModel
 import id.ac.itera.tebengkampus.ui.DetailViewModel
 import id.ac.itera.tebengkampus.ui.FormTebenganViewModel
@@ -42,14 +43,17 @@ import id.ac.itera.tebengkampus.ui.LayarDetail
 import id.ac.itera.tebengkampus.ui.LayarProfil
 
 @Composable
-fun App() = MaterialTheme {
-    TebengKampusApp()
+fun App(driverFactory: DriverFactory) = MaterialTheme {
+    val db = remember { TebengKampusDb(driverFactory.createDriver()) }
+    TebengKampusApp(db)
 }
 
 @Composable
 fun TebengKampusApp(
+    db: TebengKampusDb,
     nav: NavHostController = rememberNavController(),
-    sumber: Sumber<Tebengan> = remember { SumberTebenganJaringan(TebenganApi(buatClient())) }
+    sumber: SumberTebenganOffline = remember { SumberTebenganOffline(db, TebenganApi(buatClient())) },
+    draf: SumberDraf = remember { SumberDraf(db.drafQueries) }
 ) {
     Scaffold(bottomBar = {
         NavigationBar {
@@ -86,7 +90,7 @@ fun TebengKampusApp(
             }
             composable<RuteForm> {
                 FormTebenganScreen(
-                    vm = viewModel { FormTebenganViewModel(sumber) },
+                    vm = viewModel { FormTebenganViewModel(sumber, draf) },
                     tersimpan = { idBaru ->
                         nav.navigate(RuteDetail(idBaru)) {
                             popUpTo<RuteBeranda>()

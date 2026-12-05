@@ -34,6 +34,9 @@ data class FormTebenganUiState(
     val galatTarif: String?
         get() = if (tarifAngka == null) "Tarif berupa angka, kosongkan bila gratis" else null
 
+    val samaDenganKosong: Boolean
+        get() = copy(sedangMenyimpan = false, idTersimpan = null, pesanGagal = null) == FormTebenganUiState()
+
     val bisaSimpan: Boolean
         get() = pengemudi.isNotBlank() && asal.isNotBlank() && tujuan.isNotBlank() &&
             POLA_WAKTU.matches(waktu) && galatKursi == null && galatTarif == null &&

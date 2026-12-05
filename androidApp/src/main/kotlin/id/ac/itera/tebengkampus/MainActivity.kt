@@ -8,7 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import id.ac.itera.tebengkampus.data.DriverFactory
 
 private const val IZIN_JARINGAN_LOKAL = "android.permission.ACCESS_LOCAL_NETWORK"
 
@@ -23,7 +25,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            App()
+            App(DriverFactory(applicationContext))
         }
     }
 }
@@ -31,5 +33,5 @@ class MainActivity : ComponentActivity() {
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    App()
+    App(DriverFactory(LocalContext.current))
 }

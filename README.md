@@ -118,6 +118,33 @@ Server dijalankan dengan `./gradlew :server:run`. Variabel `PORT` mengganti port
 |---|---|---|---|---|
 | <img src="docs/screenshots/7-memuat.png" width="150"> | <img src="docs/screenshots/8-berhasil-dari-server.png" width="150"> | <img src="docs/screenshots/9-gagal-mode-pesawat.png" width="150"> | <img src="docs/screenshots/10-coba-lagi-berhasil.png" width="150"> | <img src="docs/screenshots/11-detail-pesan-kursi.png" width="150"> |
 
+## Checkpoint minggu 7: penyimpanan lokal dan offline-first
+
+Daftar tebengan sekarang disimpan di database SQLite lewat SQLDelight, jadi aplikasi tetap bisa dipakai dalam mode pesawat.
+
+### Data aplikasi dan rencana tempat simpannya
+
+| Data | Tempat | Alasan |
+|---|---|---|
+| Daftar tebengan dari server | Database (SQLDelight) | banyak baris, perlu diurutkan dan dicari per id |
+| Draf form tawarkan tebengan | Database (tabel `DrafTebengan`) | isinya beberapa kolom dan harus selamat walau aplikasi ditutup |
+| Nama pengemudi terakhir | Preferensi (DataStore) | satu nilai kecil |
+| Pilihan tema dan filter jenis kendaraan | Preferensi (DataStore) | pengaturan sederhana berupa kunci dan nilai |
+| Foto profil pengemudi | Berkas | data biner yang besar, cukup simpan path-nya |
+
+### Bagian kode
+
+- `Tebengan.sq` berisi tabel `TebenganEntity` dengan query `semua`, `byId`, `simpan` (INSERT OR REPLACE), dan `hapusSemua`.
+- `Draf.sq` berisi tabel `DrafTebengan` dengan satu baris tetap (id 1).
+- `DriverFactory` dibuat dengan expect/actual. Android memakai `AndroidSqliteDriver` (berkas `tebengkampus.db`), desktop memakai `JdbcSqliteDriver` ke berkas `~/.tebengkampus/tebengkampus.db`.
+- `SumberTebenganOffline` menjadikan database sebagai satu-satunya sumber data untuk layar. `pantauSemua()` mengembalikan Flow dari database, sedangkan `segarkan()` mengambil dari server dulu, baru menghapus dan menulis ulang tabel dalam satu transaksi. Kalau server gagal, isi database tidak tersentuh.
+- `DaftarViewModel` menggabungkan Flow database dengan status segarkan. Kalau gagal tapi data lokal ada, layar tetap menampilkan daftar dengan pita kuning "Offline. Menampilkan tebengan terakhir."
+- `FormTebenganViewModel` menyimpan draf otomatis dengan `debounce(500)`, memuat draf saat form dibuka, dan menghapusnya setelah tebengan berhasil terkirim.
+
+| Online | Mode pesawat, aplikasi dibuka ulang | Draf diketik | Draf kembali setelah aplikasi ditutup paksa |
+|---|---|---|---|
+| <img src="docs/screenshots/m7-a-online-daftar.png" width="150"> | <img src="docs/screenshots/m7-b-mode-pesawat-daftar-tetap-tampil.png" width="150"> | <img src="docs/screenshots/m7-c-draf-diketik.png" width="150"> | <img src="docs/screenshots/m7-d-draf-kembali-setelah-dibuka-ulang.png" width="150"> |
+
 ## Menjalankan
 
 - Server: `./gradlew :server:run`

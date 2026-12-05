@@ -1,0 +1,27 @@
+CREATE TABLE TebenganEntity (
+  id INTEGER NOT NULL PRIMARY KEY,
+  pengemudi TEXT NOT NULL,
+  asal TEXT NOT NULL,
+  tujuan TEXT NOT NULL,
+  waktuBerangkat TEXT NOT NULL,
+  kursiTersisa INTEGER NOT NULL,
+  tarif INTEGER NOT NULL,
+  jenis TEXT NOT NULL,
+  platNomor TEXT NOT NULL,
+  warna TEXT,
+  catatan TEXT,
+  titikJemput TEXT,
+  status TEXT NOT NULL
+);
+
+semua:
+SELECT * FROM TebenganEntity ORDER BY waktuBerangkat;
+
+byId:
+SELECT * FROM TebenganEntity WHERE id = ?;
+
+simpan:
+INSERT OR REPLACE INTO TebenganEntity VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+hapusSemua:
+DELETE FROM TebenganEntity;
