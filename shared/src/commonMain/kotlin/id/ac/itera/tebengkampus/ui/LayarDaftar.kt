@@ -1,5 +1,6 @@
 package id.ac.itera.tebengkampus.ui
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +55,7 @@ fun DaftarTebengan(
 }
 
 @Composable
-fun LayarDaftar(vm: DaftarViewModel, bukaDetail: (Int) -> Unit, bukaForm: () -> Unit) {
+fun LayarDaftar(bukaDetail: (Int) -> Unit, bukaForm: () -> Unit, vm: DaftarViewModel = koinViewModel()) {
     val state by vm.uiState.collectAsState()
     LaunchedEffect(Unit) { vm.segarkan() }
     Scaffold(

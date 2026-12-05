@@ -2,7 +2,7 @@ package id.ac.itera.tebengkampus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import id.ac.itera.tebengkampus.data.SumberTebenganOffline
+import id.ac.itera.tebengkampus.data.SumberDaftar
 import id.ac.itera.tebengkampus.data.pesanUntuk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 const val PESAN_OFFLINE = "Offline. Menampilkan tebengan terakhir."
 
-class DaftarViewModel(private val sumber: SumberTebenganOffline) : ViewModel() {
+class DaftarViewModel(private val sumber: SumberDaftar) : ViewModel() {
     private val galat = MutableStateFlow<String?>(null)
     private val menyegarkan = MutableStateFlow(false)
 

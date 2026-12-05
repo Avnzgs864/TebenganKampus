@@ -22,13 +22,13 @@ fun TebenganEntity.keTebengan() = TebenganDto(
 class SumberTebenganOffline(
     private val db: TebengKampusDb,
     private val api: TebenganApi
-) : Sumber<Tebengan> {
+) : Sumber<Tebengan>, SumberDaftar {
     private val q = db.tebenganQueries
 
-    fun pantauSemua(): Flow<List<Tebengan>> =
+    override fun pantauSemua(): Flow<List<Tebengan>> =
         q.semua().asFlow().mapToList(Dispatchers.Default).map { daftar -> daftar.map { it.keTebengan() } }
 
-    suspend fun segarkan() {
+    override suspend fun segarkan() {
         val dariServer = api.semua()
         withContext(Dispatchers.Default) {
             db.transaction {

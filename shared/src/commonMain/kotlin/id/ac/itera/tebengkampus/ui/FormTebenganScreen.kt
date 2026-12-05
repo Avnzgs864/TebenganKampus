@@ -1,5 +1,6 @@
 package id.ac.itera.tebengkampus.ui
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,8 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import id.ac.itera.tebengkampus.data.SumberTebenganPalsu
 import id.ac.itera.tebengkampus.platform.DAFTAR_TITIK_JEMPUT
 import id.ac.itera.tebengkampus.platform.rememberMintaIzinLokasi
 
@@ -32,7 +31,7 @@ import id.ac.itera.tebengkampus.platform.rememberMintaIzinLokasi
 fun FormTebenganScreen(
     tersimpan: (Int) -> Unit,
     kembali: () -> Unit,
-    vm: FormTebenganViewModel = viewModel { FormTebenganViewModel(SumberTebenganPalsu()) }
+    vm: FormTebenganViewModel = koinViewModel()
 ) {
     val state by vm.uiState.collectAsState()
     val mintaIzinLokasi = rememberMintaIzinLokasi(vm::isiDariLokasi)

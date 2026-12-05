@@ -10,6 +10,6 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         title = "TebengKampus",
     ) {
-        App(DriverFactory(), PenyediaLokasiDesktop(), System.getenv("GEMINI_API_KEY").orEmpty())
+        App(modulPlatform(DriverFactory(), PenyediaLokasiDesktop(), System.getenv("GEMINI_API_KEY").orEmpty()))
     }
 }

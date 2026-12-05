@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            App(DriverFactory(applicationContext), PenyediaLokasiAndroid(applicationContext), BuildConfig.GEMINI_API_KEY)
+            App(modulPlatform(DriverFactory(applicationContext), PenyediaLokasiAndroid(applicationContext), BuildConfig.GEMINI_API_KEY))
         }
     }
 }
@@ -34,5 +34,5 @@ class MainActivity : ComponentActivity() {
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    App(DriverFactory(LocalContext.current))
+    App(modulPlatform(DriverFactory(LocalContext.current)))
 }

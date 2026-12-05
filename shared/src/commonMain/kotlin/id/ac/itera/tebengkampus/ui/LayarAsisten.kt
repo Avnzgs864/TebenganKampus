@@ -1,5 +1,6 @@
 package id.ac.itera.tebengkampus.ui
 
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import id.ac.itera.tebengkampus.ai.SaranTebengan
 
 @Composable
-fun LayarAsisten(vm: AsistenViewModel, pakaiSaran: (SaranTebengan) -> Unit) {
+fun LayarAsisten(pakaiSaran: (SaranTebengan) -> Unit, vm: AsistenViewModel = koinViewModel()) {
     val state by vm.uiState.collectAsState()
     val tawaran by vm.tawaran.collectAsState()
     Column(

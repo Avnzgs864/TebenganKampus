@@ -224,8 +224,58 @@ Hasil: 9 benar penuh dan 1 sebagian. Perbaikan untuk prompt v2: minta AI menanda
 |---|---|---|---|
 | <img src="docs/screenshots/m9-a-asisten-kosong.png" width="150"> | <img src="docs/screenshots/m9-b-asisten-memuat.png" width="150"> | <img src="docs/screenshots/m9-c-asisten-saran-gemini.png" width="150"> | <img src="docs/screenshots/m9-d-pakai-form-terisi.png" width="150"> |
 
+## Checkpoint minggu 10: testing dan Koin
+
+### Menjalankan test
+
+```
+./gradlew :shared:jvmTest
+```
+
+Target desktop di proyek ini bernama `jvm`, jadi task-nya `jvmTest` (di modul disebut `desktopTest`). Test dijalankan di JVM, tanpa emulator, tanpa internet, dan tanpa kunci API. Laporan HTML ada di `shared/build/reports/tests/jvmTest/index.html`.
+
+### Koin
+
+- `di/ModulAplikasi.kt` berisi `dataModule` (database, HttpClient, `TebenganApi`, `SumberTebenganOffline`, draf) dan `uiModule` (empat ViewModel).
+- `SumberTebenganOffline` didaftarkan sekali dengan `single` lalu diikat ke dua interface, `Sumber<Tebengan>` dan `SumberDaftar`, supaya semua layar berbagi data yang sama.
+- Objek khusus platform (`DriverFactory`, `PenyediaLokasi`, asisten AI sesuai kunci) masuk lewat `modulPlatform(...)` dari `MainActivity` dan `main.kt` desktop.
+- `App` memasang Koin dengan `KoinApplication`, dan setiap layar mengambil ViewModel dengan `koinViewModel()`. Layar detail memakai `koinViewModel<DetailViewModel> { parametersOf(id) }`.
+
+### Fake untuk test
+
+| Fake | Menggantikan | Bisa diatur |
+|---|---|---|
+| `SumberTebenganUji` | `SumberTebenganOffline` (server dan database) | `gagal = true` membuat kirim, ubah, dan segarkan gagal, isi awal daftar bisa ditentukan |
+| `DrafUji` | `SumberDraf` (tabel draf SQLDelight) | isi draf bisa diisi sebelum ViewModel dibuat |
+| `AsistenGagal` dan `AsistenPalsu` | `AsistenGemini` | gagal selalu `Result.failure`, palsu menjawab dari pola teks |
+| `PenyediaLokasiPalsu` | GPS perangkat | posisi bisa diatur atau dibuat null |
+
+Supaya `DaftarViewModel` bisa diberi fake, dibuat interface kecil `SumberDaftar` (`pantauSemua` dan `segarkan`). Draf juga dibungkus interface `PenyimpanDraf`.
+
+### Daftar test
+
+| Kelas | Jumlah | Yang diperiksa |
+|---|---|---|
+| `FormTebenganUiStateTest` | 7 | form kosong, form lengkap, nama hanya spasi, jam tidak valid, kursi motor, tarif kosong dianggap gratis, sedang menyimpan |
+| `FormTebenganViewModelTest` | 4 | simpan berhasil (form kosong lagi, draf terhapus), simpan gagal (isian tetap), izin lokasi ditolak, draf lama kembali |
+| `DaftarViewModelTest` | 3 | daftar berisi, server mati dan database kosong, server mati tapi ada data lama (pita offline) |
+| `AsistenViewModelTest` | 3 | awal Kosong, asisten berhasil jadi Saran, asisten gagal jadi Gagal |
+| `FormTebenganUiTest` | 1 UI | tombol Simpan nonaktif saat kosong lalu aktif setelah form diisi |
+| `LayarDaftarUiTest` | 1 UI | dua tebengan dari fake tampil di layar daftar |
+| `LayarAsistenUiTest` | 1 UI | pesan gagal dan tombol Coba lagi tampil saat asisten gagal |
+| `ModulAplikasiTest` | 2 | semua ViewModel bisa dirakit Koin dengan modul uji, sumber dan daftar memakai objek yang sama |
+
+Total 17 unit test ViewModel dan UiState, 3 UI test, dan 2 test modul Koin. Ditambah test lama (`AsistenTebenganTest` dan dua test bawaan), `jvmTest` menjalankan 29 test dan semuanya lulus.
+
+| Laporan `jvmTest` | Aplikasi desktop setelah memakai Koin |
+|---|---|
+| <img src="docs/screenshots/m10-a-desktoptest-lulus.png" width="420"> | <img src="docs/screenshots/m10-b-koin-desktop-beranda.png" width="320"> |
+
+Setiap anggota perlu menjalankan `./gradlew :shared:jvmTest` di laptop masing-masing sebelum Pertemuan 11, karena minggu depan test ini dijalankan otomatis di setiap push.
+
 ## Menjalankan
 
 - Server: `./gradlew :server:run`
 - Android: pilih konfigurasi `androidApp` di Android Studio lalu Run.
 - Desktop: `./gradlew :desktopApp:run`
+- Test: `./gradlew :shared:jvmTest`

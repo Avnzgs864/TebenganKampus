@@ -3,7 +3,7 @@ package id.ac.itera.tebengkampus.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.itera.tebengkampus.data.Sumber
-import id.ac.itera.tebengkampus.data.SumberDraf
+import id.ac.itera.tebengkampus.data.PenyimpanDraf
 import id.ac.itera.tebengkampus.data.pesanUntuk
 import id.ac.itera.tebengkampus.model.Kendaraan
 import id.ac.itera.tebengkampus.model.Tebengan
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 @OptIn(FlowPreview::class)
 class FormTebenganViewModel(
     private val sumber: Sumber<Tebengan>,
-    private val draf: SumberDraf? = null,
+    private val draf: PenyimpanDraf? = null,
     private val lokasi: PenyediaLokasi? = null
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FormTebenganUiState())
